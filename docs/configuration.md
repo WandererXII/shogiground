@@ -169,7 +169,7 @@ After updating the turn and legal destination maps, call `ground.playPremove()` 
 | `draggable.showTouchSquareOverlay` | `true` | Mark the target square during touch dragging. |
 | `draggable.deleteOnDropOff` | `false` | Delete pieces dragged off the board. |
 | `draggable.addToHandOnDropOff` | `false` | Add off-board pieces dropped on a hand to that hand. Requires `deleteOnDropOff`. |
-| `selectable.enabled` | `true` | Enable click-to-move/drop. Disable to require dragging. |
+| `selectable.enabled` | `true` | Enable click-to-move/drop. Disable to require dragging for pointer input. |
 | `selectable.forceSpares` | `false` | Allow click-to-drop spare pieces with selection disabled. |
 | `selectable.deleteOnTouch` | `false` | Delete a selected piece from its board square or hand. |
 | `selectable.addSparesToHand` | `false` | Add selected spare pieces to hand. |
@@ -192,7 +192,7 @@ Tab to the board or click it or a hand to focus it. Tab leaves the board.
 
 In a promotion dialog, arrows switch choices and Enter confirms. The cursor is independent of piece selection and starts at the board's center.
 
-With `selectable.enabled: false`, Enter follows the same selection rules as a click. Ordinary moves and drops require dragging. Enter can still confirm a promotion dialog opened by a drag.
+Keyboard moves, drops, and promotion choices work even when click-to-move is disabled (`selectable.enabled: false`).
 
 ## Promotion
 

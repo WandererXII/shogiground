@@ -312,14 +312,15 @@ function activate(s: State, cursor: Cursor): void {
       removeFromHand(s, cursor);
       board.unselect(s);
       callUserFunction(s.events.change);
-    } else board.selectPiece(s, cursor);
+    } else board.selectPiece(s, cursor, false, true);
   } else if (s.selectable.deleteOnTouch) board.deletePiece(s, cursor);
   else if (
-    !s.selectable.enabled ||
-    (!(s.selected && board.promotionDialogMove(s, s.selected, cursor)) &&
-      !(s.selectedPiece && board.promotionDialogDrop(s, s.selectedPiece, cursor)))
-  )
-    anim((state) => board.selectSquare(state, cursor), s);
+    !(s.selected && board.promotionDialogMove(s, s.selected, cursor)) &&
+    !(s.selectedPiece && board.promotionDialogDrop(s, s.selectedPiece, cursor))
+  ) {
+    // Enter ignores click-to-move, but editor spares still follow selectable.forceSpares.
+    anim((state) => board.selectSquare(state, cursor, undefined, !state.droppable.spare), s);
+  }
 
   // Pointer clicks finish this toggle on mouseup when dragging is enabled.
   if (wasSelected && s.draggable.enabled) {
