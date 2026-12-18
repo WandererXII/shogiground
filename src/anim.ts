@@ -65,7 +65,6 @@ function closer(piece: AnimPiece, pieces: AnimPiece[]): AnimPiece | undefined {
 
 function computePlan(prevPieces: sg.Pieces, prevHands: sg.Hands, current: State): AnimPlan {
   const anims: AnimVectors = new Map();
-  const animedOrigs: sg.Key[] = [];
   const fadings: AnimFadings = new Map();
   const promotions: AnimPromotions = new Map();
   const missings: AnimPiece[] = [];
@@ -110,11 +109,11 @@ function computePlan(prevPieces: sg.Pieces, prevHands: sg.Hands, current: State)
                     bounds,
                   )
                 : undefined;
-            if (outPos)
-              missings.push({
-                pos: outPos,
-                piece: piece,
-              });
+            if (outPos) {
+              // Several identical pieces can leave a hand in one position update.
+              for (let i = 0; i < Math.min(n - curN, news.length); i++)
+                missings.push({ pos: outPos, piece });
+            }
           }
         }
       }
@@ -139,12 +138,12 @@ function computePlan(prevPieces: sg.Pieces, prevHands: sg.Hands, current: State)
     if (preP) {
       const vector = [preP.pos[0] - newP.pos[0], preP.pos[1] - newP.pos[1]];
       anims.set(newP.key, vector.concat(vector) as AnimVector);
-      if (preP.key) animedOrigs.push(preP.key);
+      missings.splice(missings.indexOf(preP), 1);
       if (!util.samePiece(newP.piece, preP.piece) && newP.key) promotions.set(newP.key, preP.piece);
     }
   }
   for (const p of missings) {
-    if (p.key && !animedOrigs.includes(p.key)) fadings.set(p.key, p.piece);
+    if (p.key) fadings.set(p.key, p.piece);
   }
 
   return {
