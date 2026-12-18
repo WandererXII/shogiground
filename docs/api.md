@@ -59,7 +59,7 @@ Switch between sente and gote orientation and rebuild the rendered board and han
 | Member | Result |
 | --- | --- |
 | `getBoardSfen(): string` | Board portion of SFEN, using the configured Forsyth converter. |
-| `getHandsSfen(): string` | Hands portion of SFEN, using the configured role order and Forsyth converter; `'-'` for empty hands. |
+| `getHandsSfen(): string` | Hands portion of SFEN, using the configured Forsyth converter. Roles omitted from `hands.roles` follow the displayed roles in first-seen order. Returns `'-'` for empty hands. |
 | `state: State` | Live instance state, including pieces, hands, selection, configuration, and DOM bookkeeping. |
 
 The getters return separate SFEN portions; neither includes the side to move or move number. Prefer API methods for updates: direct state mutation does not automatically redraw or maintain related state.

@@ -131,7 +131,12 @@ export function handsToSfen(
 
   let senteHandStr = '';
   let goteHandStr = '';
-  for (const role of roles) {
+  // Display order comes first, but hiding a role must not discard it on export.
+  const orderedRoles = new Set(roles);
+  for (const hand of hands.values()) {
+    for (const [role, count] of hand) if (count > 0) orderedRoles.add(role);
+  }
+  for (const role of orderedRoles) {
     const forsyth = sfenRenderer(role);
     if (forsyth) {
       const senteCnt = hands.get('sente')?.get(role);
