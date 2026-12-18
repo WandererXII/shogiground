@@ -328,8 +328,10 @@ export function unselect(state: HeadlessState): void {
 }
 
 export function unselectMissingPiece(state: HeadlessState): void {
+  const piece = state.selected ? state.pieces.get(state.selected) : state.selectedPiece;
   if (
-    (state.selected && !state.pieces.has(state.selected)) ||
+    (state.promotion.current && (!piece || !samePiece(piece, state.promotion.current.piece))) ||
+    (state.selected && !piece) ||
     (state.selectedPiece && !state.droppable.spare && numberInHand(state, state.selectedPiece) <= 0)
   )
     unselect(state);
