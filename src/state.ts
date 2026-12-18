@@ -58,7 +58,7 @@ export interface HeadlessState {
     enabled: boolean; // allow premoves for color that can not move
     showDests: boolean; // whether to add the pre-dest class on squares
     dests?: sg.MoveDests; // generated premove destinations by origin, cleared on board changes
-    current?: { orig: sg.Key; dest: sg.Key; prom: boolean };
+    current?: { piece: sg.Piece; orig: sg.Key; dest: sg.Key; prom: boolean };
     generate?: (key: sg.Key, pieces: sg.Pieces) => sg.Key[];
     events: {
       set?: (orig: sg.Key, dest: sg.Key, prom: boolean) => void; // called after the premove has been set

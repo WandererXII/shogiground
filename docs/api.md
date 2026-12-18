@@ -131,8 +131,8 @@ ground.selectSquare('5e');
 
 | Method | Behavior |
 | --- | --- |
-| `playPremove(): boolean` | Attempt the queued premove against current move destinations. Return `true` if played, otherwise `false`. |
-| `playPredrop(): boolean` | Attempt the queued predrop against current drop destinations and available hand pieces. Return `true` if played, otherwise `false`. |
+| `playPremove(): boolean` | Check that the origin still holds a piece of the queued role and color, then attempt the premove against current move destinations. Return `true` if played, otherwise `false`. |
+| `playPredrop(): boolean` | Attempt the queued predrop against current drop destinations and available hand pieces. Selecting a spare cannot bypass these checks. Return `true` if played, otherwise `false`. |
 | `cancelPremove()` | Clear the queued premove. |
 | `cancelPredrop()` | Clear the queued predrop. |
 | `cancelMoveOrDrop()` | Clear selection, promotion choice, drag, premove, and predrop. |

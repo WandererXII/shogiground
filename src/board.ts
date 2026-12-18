@@ -41,8 +41,10 @@ export function setChecks(state: HeadlessState, checksValue: sg.Key[] | sg.Color
 }
 
 function setPremove(state: HeadlessState, orig: sg.Key, dest: sg.Key, prom: boolean): void {
+  const piece = state.pieces.get(orig);
+  if (!piece) return;
   unsetPredrop(state);
-  state.premovable.current = { orig, dest, prom };
+  state.premovable.current = { piece: { ...piece }, orig, dest, prom };
   callUserFunction(state.premovable.events.set, orig, dest, prom);
 }
 
@@ -131,8 +133,14 @@ function baseUserMove(
   return result;
 }
 
-function baseUserDrop(state: HeadlessState, piece: sg.Piece, key: sg.Key, prom: boolean): boolean {
-  const result = baseDrop(state, piece, key, prom);
+function baseUserDrop(
+  state: HeadlessState,
+  piece: sg.Piece,
+  key: sg.Key,
+  prom: boolean,
+  spare: boolean,
+): boolean {
+  const result = baseDrop(state, piece, key, prom, spare);
   if (result) {
     state.movable.dests = undefined;
     state.droppable.dests = undefined;
@@ -150,7 +158,7 @@ export function userDrop(
 ): boolean {
   const realProm = prom || state.promotion.forceDropPromotion(piece, key);
   if (canDrop(state, piece, key)) {
-    const result = baseUserDrop(state, piece, key, realProm);
+    const result = baseUserDrop(state, piece, key, realProm, state.droppable.spare);
     if (result) {
       unselect(state);
       callUserFunction(state.droppable.events.after, piece, key, realProm, { premade: false });
@@ -362,11 +370,16 @@ export function canMove(state: HeadlessState, orig: sg.Key, dest: sg.Key): boole
   );
 }
 
-export function canDrop(state: HeadlessState, piece: sg.Piece, dest: sg.Key): boolean {
+export function canDrop(
+  state: HeadlessState,
+  piece: sg.Piece,
+  dest: sg.Key,
+  spare: boolean = state.droppable.spare,
+): boolean {
   return (
-    isDroppable(state, piece, state.droppable.spare) &&
+    isDroppable(state, piece, spare) &&
     (state.droppable.free ||
-      state.droppable.spare ||
+      spare ||
       !!state.droppable.dests?.get(pieceNameOf(piece))?.includes(dest))
   );
 }
@@ -451,7 +464,8 @@ export function playPremove(state: HeadlessState): boolean {
   const dest = move.dest;
   const prom = move.prom;
   let success = false;
-  if (canMove(state, orig, dest)) {
+  const piece = state.pieces.get(orig);
+  if (piece && samePiece(piece, move.piece) && canMove(state, orig, dest)) {
     const result = baseUserMove(state, orig, dest, prom);
     if (result) {
       const metadata: sg.MoveMetadata = { premade: true };
@@ -471,8 +485,9 @@ export function playPredrop(state: HeadlessState): boolean {
   const key = drop.key;
   const prom = drop.prom;
   let success = false;
-  if (canDrop(state, piece, key)) {
-    if (baseUserDrop(state, piece, key, prom)) {
+  // A queued drop always comes from hand, regardless of the current editor selection.
+  if (canDrop(state, piece, key, false)) {
+    if (baseUserDrop(state, piece, key, prom, false)) {
       callUserFunction(state.droppable.events.after, piece, key, prom, { premade: true });
       success = true;
     }
