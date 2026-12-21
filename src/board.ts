@@ -17,11 +17,12 @@ export function reset(state: HeadlessState): void {
 }
 
 export function setPieces(state: HeadlessState, pieces: sg.PiecesDiff): void {
+  const prevSelected = state.selected && state.pieces.get(state.selected);
   for (const [key, piece] of pieces) {
     if (piece) state.pieces.set(key, piece);
     else state.pieces.delete(key);
   }
-  unselectMissingPiece(state);
+  unselectMissingPiece(state, prevSelected);
   clearPreDests(state);
 }
 
@@ -335,11 +336,12 @@ export function unselect(state: HeadlessState): void {
   }
 }
 
-export function unselectMissingPiece(state: HeadlessState): void {
+// prevSelected is the piece on the selected square before the position changed
+export function unselectMissingPiece(state: HeadlessState, prevSelected?: sg.Piece): void {
   const piece = state.selected ? state.pieces.get(state.selected) : state.selectedPiece;
   if (
     (state.promotion.current && (!piece || !samePiece(piece, state.promotion.current.piece))) ||
-    (state.selected && !piece) ||
+    (state.selected && (!piece || (prevSelected && !samePiece(piece, prevSelected)))) ||
     (state.selectedPiece && !state.droppable.spare && numberInHand(state, state.selectedPiece) <= 0)
   )
     unselect(state);

@@ -63,6 +63,10 @@ export function configure(state: HeadlessState, config: Config): void {
   if ('lastPiece' in config) state.lastPiece = lastPiece;
   if ('selectedPiece' in config) state.selectedPiece = selectedPiece;
 
+  // A selection from this update already refers to the new position.
+  const prevSelected =
+    state.selected && !('selected' in config) ? state.pieces.get(state.selected) : undefined;
+
   const { shapes, autoShapes } = config.drawable ?? {};
   if (shapes) state.drawable.shapes = shapes.slice();
   if (autoShapes) state.drawable.autoShapes = autoShapes.slice();
@@ -76,7 +80,8 @@ export function configure(state: HeadlessState, config: Config): void {
   if (sfen?.hands) {
     state.hands.handMap = sfenToHands(sfen.hands, state.forsyth.fromForsyth);
   }
-  if (sfen?.board || sfen?.hands || state.promotion.current) unselectMissingPiece(state);
+  if (sfen?.board || sfen?.hands || state.promotion.current)
+    unselectMissingPiece(state, prevSelected);
   if ('checks' in config) setChecks(state, checks || false);
 
   // the board or generators may have changed
