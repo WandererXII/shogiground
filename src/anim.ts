@@ -171,7 +171,10 @@ function step(state: State, now: DOMHighResTimeStamp): void {
       cfg[3] = cfg[1] * ease;
     }
     state.dom.redrawNow(true); // optimisation: don't render SVG changes during animations
-    requestAnimationFrame((now = performance.now()) => step(state, now));
+    state.dom.animationFrame = requestAnimationFrame((now = performance.now()) => {
+      state.dom.animationFrame = undefined;
+      step(state, now);
+    });
   }
 }
 
@@ -186,13 +189,13 @@ function animate<A>(mutation: Mutation<A>, state: State): A {
   const result = mutation(state);
   const plan = computePlan(prevPieces, prevHands, state);
   if (plan.anims.size || plan.fadings.size) {
-    const alreadyRunning = state.animation.current?.start !== undefined;
     state.animation.current = {
       start: performance.now(),
       frequency: 1 / Math.max(state.animation.duration, 1),
       plan: plan,
     };
-    if (!alreadyRunning) step(state, performance.now());
+    // A canceled animation can still have a frame pending, which picks up the new plan.
+    if (state.dom.animationFrame === undefined) step(state, performance.now());
   } else {
     // don't animate, just render right away
     state.dom.redraw();

@@ -95,6 +95,7 @@ export interface Dom {
   unbind: Unbind;
   elementUnbinds: Map<HTMLElement, Unbind>;
   resizeObserver?: ResizeObserver;
+  animationFrame?: number; // pending frame of the animation loop
   destroyed: boolean;
 }
 
