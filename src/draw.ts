@@ -207,6 +207,13 @@ function addShape(drawable: Drawable, cur: DrawCurrent): void {
   if (similar) drawable.shapes = drawable.shapes.filter((s) => !similarShape(s));
 
   if (!isPiece(cur.orig) && piece && !removePiece) {
+    // replace the piece and circle already drawn on this square
+    drawable.shapes = drawable.shapes.filter(
+      (s) =>
+        !samePieceOrKey(cur.orig, s.orig) ||
+        !samePieceOrKey(cur.orig, s.dest) ||
+        (!s.piece && (s.customSvg || s.description)),
+    );
     drawable.shapes.push({
       orig: cur.orig,
       dest: cur.orig,
